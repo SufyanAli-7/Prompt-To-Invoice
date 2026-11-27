@@ -17,8 +17,7 @@ const ai = new GoogleGenAI({ apiKey: API_KEY });
 // Use only valid/current model names you want to try
 const MODEL_CANDIDATES = [
   "gemini-4-hydrogen",
-  "gemini-2.5-flash-lite",
-  "gemini-2.5-pro",
+  "gemini-3.5-flash-lite",
 ];
 
 function buildInvoicePrompt(promptText) {
@@ -247,7 +246,9 @@ aiInvoiceRouter.post("/generate", async (req, res) => {
 
       return res.status(502).json({
         success: false,
-        message: "AI generation failed.",
+        message: classified.message
+          ? `AI generation failed: ${classified.message}`
+          : "AI generation failed.",
         errorType: classified.type,
         detail: classified.message,
       });
