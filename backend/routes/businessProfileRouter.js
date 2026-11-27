@@ -1,7 +1,8 @@
 import express from 'express';
 import fs from 'fs';
 import multer from 'multer';
-import path from 'path'
+import os from 'os';
+import path from 'path';
 
 import { requireAuth } from '../middleware/requireAuth.js';
 import { createBusinessProfile, getMyBusinessProfile, updateBusinessProfile } from '../controllers/businessProfileController.js';
@@ -10,7 +11,9 @@ const businessProfileRouter = express.Router();
 
 businessProfileRouter.use(requireAuth);
 
-const uploadDir = path.join(process.cwd(), "uploads");
+const uploadDir = process.env.VERCEL
+    ? path.join(os.tmpdir(), "uploads")
+    : path.join(process.cwd(), "uploads");
 fs.mkdirSync(uploadDir, { recursive: true });
 
 // multer setup

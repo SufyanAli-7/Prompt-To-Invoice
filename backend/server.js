@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import "dotenv/config";
 import { connectDB } from "./config/db.js";
+import os from "os";
 import path from "path";
 import authRouter from "./routes/authRouter.js";
 import invoiceRouter from "./routes/invoiceRouter.js";
@@ -25,7 +26,10 @@ app.use(express.urlencoded({ limit: "20mb", extended: true }));
 connectDB();
 
 // ROUTE
-app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
+const uploadDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), "uploads")
+  : path.join(process.cwd(), "uploads");
+app.use("/uploads", express.static(uploadDir));
 
 app.use("/api/auth", authRouter);
 app.use("/api/invoices", invoiceRouter); // plural
