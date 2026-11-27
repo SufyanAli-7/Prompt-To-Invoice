@@ -9,7 +9,7 @@ import { invoicesStyles } from "@/assets/dummyStyles";
 import { useAuth } from "@/context/AuthContext";
 import { setNavState } from "@/lib/navState";
 
-const API_BASE = "http://localhost:4000";
+import { API_BASE } from "@/lib/api";
 
 /* ---------- helpers ---------- */
 /* ----------------- frontend-only: normalize image URLs ----------------- */
@@ -452,7 +452,7 @@ export default function InvoicesPage() {
         setAiLoading(true);
         try {
             // Prefer server-side AI if available
-            if (API_BASE) {
+            if (typeof window !== "undefined") {
                 const token = await obtainToken();
                 const aiRes = await fetch(`${API_BASE}/api/ai/generate`, {
                     method: "POST",
