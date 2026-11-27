@@ -1,4 +1,5 @@
 import express from 'express';
+import fs from 'fs';
 import multer from 'multer';
 import path from 'path'
 
@@ -9,11 +10,13 @@ const businessProfileRouter = express.Router();
 
 businessProfileRouter.use(requireAuth);
 
+const uploadDir = path.join(process.cwd(), "uploads");
+fs.mkdirSync(uploadDir, { recursive: true });
 
 // multer setup
 const storage = multer.diskStorage({
     destination: (req, file, cb) =>{
-        cb(null,path.join(process.cwd(),"uploads"));
+        cb(null, uploadDir);
     },
     filename:(req, file, cb)=>{
        const unique = Date.now() + "-" + Math.round(Math.random() * 1e9);
@@ -25,26 +28,26 @@ const storage = multer.diskStorage({
 
 const upload = multer({storage});
 
+const uploadProfileFields = upload.fields([
+    { name: "logo", maxCount: 1 },
+    { name: "stamp", maxCount: 1 },
+    { name: "signature", maxCount: 1 },
+    { name: "logoName", maxCount: 1 },
+    { name: "stampName", maxCount: 1 },
+    { name: "signatureNameMeta", maxCount: 1 },
+]);
+
 // create
 businessProfileRouter.post(
     "/",
-    upload.fields([
-        {name: "logoName", maxCount:1},
-        {name: "stampName", maxCount:1},
-        {name: "signatureNameMeta", maxCount:1},
-
-    ]),
+    uploadProfileFields,
     createBusinessProfile
 );
 
 // to update
 businessProfileRouter.put(
     "/:id",
-    upload.fields([
-        {name: "logoName", maxCount:1},
-        {name: "stampName", maxCount:1},
-        {name: "signatureNameMeta", maxCount:1},
-    ]),
+    uploadProfileFields,
     updateBusinessProfile
 );
 
