@@ -1,11 +1,8 @@
 import BusinessProfile from "../models/businessProfileModel.js";
+import { uploadBufferToCloudinary } from "../utils/cloudinary.js";
 
-const API_BASE =
-  process.env.API_BASE ?? (process.env.VERCEL ? "" : "http://localhost:4000");
-
-// file to url
-
-function uploadedFilesToUrls(req) {
+// Upload files to Cloudinary and return URLs
+async function uploadedFilesToUrls(req) {
   const urls = {};
   if (!req.files) return urls;
 
@@ -13,10 +10,30 @@ function uploadedFilesToUrls(req) {
   const stampArr = req.files.stampName || req.files.stamp || [];
   const sigArr = req.files.signatureNameMeta || req.files.signature || [];
 
-  if (logoArr[0]) urls.logoUrl = `${API_BASE}/uploads/${logoArr[0].filename}`;
-  if (stampArr[0]) urls.stampUrl = `${API_BASE}/uploads/${stampArr[0].filename}`;
-  if (sigArr[0]) urls.signatureUrl = `${API_BASE}/uploads/${sigArr[0].filename}`;
+  const tasks = [];
+  if (logoArr[0]) {
+    tasks.push(
+      uploadBufferToCloudinary(logoArr[0]).then((url) => {
+        urls.logoUrl = url;
+      })
+    );
+  }
+  if (stampArr[0]) {
+    tasks.push(
+      uploadBufferToCloudinary(stampArr[0]).then((url) => {
+        urls.stampUrl = url;
+      })
+    );
+  }
+  if (sigArr[0]) {
+    tasks.push(
+      uploadBufferToCloudinary(sigArr[0]).then((url) => {
+        urls.signatureUrl = url;
+      })
+    );
+  }
 
+  await Promise.all(tasks);
   return urls;
 }
 
@@ -33,7 +50,7 @@ export async function createBusinessProfile(req,res) {
        }
 
        const body = req.body || {};
-        const fileUrls = uploadedFilesToUrls(req);
+        const fileUrls = await uploadedFilesToUrls(req);
 
             const profile = new BusinessProfile({
       owner: userId,
@@ -83,7 +100,7 @@ export async function updateBusinessProfile(req,res){
 
      const {id} = req.params;
      const body = req.body || {};
-     const fileUrls = uploadedFilesToUrls(req);
+     const fileUrls = await uploadedFilesToUrls(req);
 
       const existing = await BusinessProfile.findById(id);
       if(!existing) return res.status(404).json({
